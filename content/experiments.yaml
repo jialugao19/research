@@ -2006,3 +2006,53 @@ experiments:
     - report_id: 0831-market-cs-comparison
       image_index: 1
       title: Validation pooled IC by checkpoint
+
+  - id: r008-r010-oos-2025
+    experiment_type: evaluation
+    model: GRU 与 Transformer
+    project: prediction-nn-1min
+    taxonomy_path: prediction-evaluation/robustness/monthly
+    related_taxonomy_paths:
+    - prediction-evaluation/model-comparison
+    title: 32 个冻结模型在 2025 年的月度 IC
+    status: completed
+    maturity: diagnostic
+    updated_at: 2026-12-07
+    method: 冻结 32 个 checkpoint, 在原生股票池推理, 以交易日等权汇总原生与共同样本月 IC.
+    dataset: 2025 年沪深 A 股, 243 个分钟交易日, 224 个合格秒线日.
+    decision_state: observe
+    primary_metric: combo-common-ic
+    objective: 检验原双频 GRU 和各模型在新年度的逐月泛化表现.
+    summary: 共同样本全年日均 IC 最高的是 exp_262 (secz+secgru), 为 0.06690. 秒频 GRU 加截面标准分 (exp_262) 相对原双频 GRU (exp_253) 的全年 IC
+      差为 +0.00142, 在 12 个月中有 11 个月为正.
+    decision: 保留逐月与全年共同样本结果, 供后续跨年度评估.
+    caveats:
+    - 交易成本和策略收益未在本轮评估.
+    - 共同样本仅含获得合格秒频数据的日期.
+    metrics:
+    - id: combo-common-ic
+      label: 组合全年 IC
+      value: 0.06689732446806143
+      format: decimal
+      decimals: 5
+      context: 2025 年共同股票分钟, 224 日等权
+    - id: gru-common-ic
+      label: 双频 GRU 全年 IC
+      value: 0.06547563866903293
+      format: decimal
+      decimals: 5
+      context: 2025 年共同股票分钟, 224 日等权
+    - id: paired-ic-delta
+      label: 组合相对原 GRU
+      value: 0.001421685799028502
+      format: decimal
+      decimals: 5
+      context: 2025 年共同股票分钟, 224 日等权
+    report_ids:
+    - r008-r010-oos-2025
+    evidence_ref: ashare-gru-10min-1min/reports/r008-r010-oos-2025/report.html
+    featured: false
+    figures:
+    - report_id: r008-r010-oos-2025
+      asset: images/common-monthly-ic.png
+      title: 32 个模型的共同样本月度 IC
