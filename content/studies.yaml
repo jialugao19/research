@@ -414,3 +414,19 @@ studies:
     暂不提升到执行.
   caveats:
   - 跨实验数值仅按各自登记口径展示; matched 比较以实验内的明确合同为准.
+
+- id: r008-r010-oos-2025
+  project_ids:
+  - prediction-nn-1min
+  title: 冻结模型的跨年度月度泛化
+  question: 不同过滤池和双频模型在新年度的共同股票分钟上能否保持预测相关性?
+  taxonomy_path: prediction-evaluation/robustness/monthly
+  experiment_ids:
+  - r008-r010-oos-2025
+  report_ids:
+  - r008-r010-oos-2025
+  conclusion: 共同样本全年日均 IC 最高的是 exp_262 (secz+secgru), 为 0.06690. 秒频 GRU 加截面标准分 (exp_262) 相对原双频 GRU (exp_253) 的全年
+    IC 差为 +0.00142, 在 12 个月中有 11 个月为正.
+  caveats:
+  - 交易成本和策略收益未在本轮评估.
+  - 共同样本仅含获得合格秒频数据的日期.

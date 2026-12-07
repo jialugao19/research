@@ -419,3 +419,12 @@ reports:
     bundle_sha256: 9aba80be3948d4bc2563079a563a74c193b6b6bc8ae93c7764bd3aa5481bbb31
     match_method: path-evidence
     match_evidence: exp-repo/exps/top1-membership-cost/runs/top1-membership-cost-20261101-r3/result.yaml
+
+  - id: r008-r010-oos-2025
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r008-r010-oos-2025/report.md
+    bundle_sha256: 4c1a271c47799fcc28eec5f046ec332263b07dea047d6d66ae62c2e2bef7a92d
+    match_method: path-evidence
+    match_evidence: ashare-gru-10min-1min/reports/r008-r010-oos-2025/report.html
