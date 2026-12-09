@@ -423,8 +423,14 @@ studies:
   taxonomy_path: prediction-evaluation/robustness/monthly
   experiment_ids:
   - r008-r010-oos-2025
+  - r008-minute-filters-comparison
+  - r009-filtered-transformers-comparison
+  - r010-dual-frequency-comparison
   report_ids:
   - r008-r010-oos-2025
+  - r008-minute-filters-comparison
+  - r009-filtered-transformers-comparison
+  - r010-dual-frequency-comparison
   conclusion: 共同样本全年日均 IC 最高的是 exp_262 (secz+secgru), 为 0.06690. 秒频 GRU 加截面标准分 (exp_262) 相对原双频 GRU (exp_253) 的全年
     IC 差为 +0.00142, 在 12 个月中有 11 个月为正.
   caveats:

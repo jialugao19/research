@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "_experiment.html" import primary_evidence %}
 {% from "_research_flow.html" import research_spine %}
 {% block body_class %}knowledge-page knowledge-ontology-page research-overview-page{% endblock %}
 {% block content %}
@@ -11,6 +10,8 @@
     {% for stage in catalog.research_stages %}<span><b>{{ "%02d"|format(loop.index) }}</b>{{ stage.title }}</span>{% endfor %}
   </div>
 </header>
+
+{% include "_home_results.html" %}
 
 <nav class="entity-links" aria-label="Research records"><a href="{{ base_url }}studies/">Research questions</a><a href="{{ base_url }}experiments/">All experiments</a></nav>
 <section class="knowledge-section" id="research-projects">
@@ -30,10 +31,7 @@
   </div>
 </section>
 
-{% if featured_report %}
-{% set overview_experiments = [featured_experiment] %}
-{{ primary_evidence(overview_experiments, catalog, base_url, "primary-result", featured_report.summary) }}
-{% endif %}
+
 
 <section class="knowledge-section" id="rejected-research">
   <div class="section-heading"><p class="eyebrow">Rejected ideas</p><h2>What did not advance—and why</h2><p>Rejected candidates remain in the evidence record rather than disappearing from the narrative.</p></div>

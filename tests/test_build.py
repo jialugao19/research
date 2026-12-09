@@ -122,7 +122,7 @@ def test_research_overview_and_assessments_use_the_shared_document_template() ->
     assert "{% macro primary_evidence(" in experiment
     assert 'class="knowledge-section primary-evidence"' in experiment
     assert "<h2>Primary result</h2>" in experiment
-    assert "primary_evidence(" in overview
+    assert '{% include "_home_results.html" %}' in overview
     assert "experiment_table(experiments" in project
     assert "research-questions" in project
     assert "taxonomy_tree(" in stage
@@ -282,18 +282,10 @@ def test_homepage_shows_latest_report_once_per_project(root_build) -> None:
     assert "Prediction-NN 1min" in index
     assert "Prediction-NN 1s" in index
     assert "Research infrastructure" in index
-    assert 'id="primary-result" class="knowledge-section primary-evidence"' in index
-    assert "<h2>Primary result</h2>" in index
-    assert "1s GRU384 Baseline Evaluation" in index
-    assert "Stock1s Fold0 Corrected Full Evaluation" in index
-    assert 'href="/reports/prediction-nn/0807-stock1s-fold0-full-evaluation/"' in index
-    assert "assets/report-heroes/0802-stock1s-gru384-v2.png" not in index
-    assert "quant-chart" not in index
-    assert "research-metrics" not in index
-    assert "0.09842" in index
-    assert "0.09469" in index
-    assert "7,947,567" in index
-    assert "-18.27" in index
+    for rid in catalog.home_result_ids:
+        hidden = (SITE_ROOT / "content/home-hidden" / rid).is_file()
+        assert (f'data-report="{rid}"' in index) == (not hidden)
+        assert (output / catalog.report_by_id[rid].route / "index.html").is_file()
     assert "Rejected ideas" in index
     assert "Attention representation" in index
     assert "TCN architecture" in index
@@ -551,7 +543,7 @@ def test_catalog_json_keeps_internal_presentation_fields_private(root_build) -> 
     assert '"research_taxonomy"' in payload
     assert '"subproject"' not in payload
     assert '"tracks"' not in payload
-    assert payload.count('"is_current": true') == 27
+    assert payload.count('"is_current": true') == 30
 
 
 def test_atomic_build_preserves_previous_output_when_validation_fails(tmp_path: Path) -> None:

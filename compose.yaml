@@ -1,7 +1,18 @@
 name: research-site
 
 services:
+  homepage:
+    image: python:3.12-alpine
+    command: ["python", "-B", "/srv/research-site/deploy/home.py"]
+    restart: unless-stopped
+    user: "${RESEARCH_SITE_UID:-1005}:${RESEARCH_SITE_GID:-1005}"
+    read_only: true
+    volumes:
+      - .:/srv/research-site:ro
+      - ./content/home-hidden:/srv/research-site/content/home-hidden:rw
+
   web:
+    depends_on: [homepage]
     image: nginx:stable-alpine
     container_name: research-site
     entrypoint: ["nginx"]

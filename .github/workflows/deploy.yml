@@ -30,7 +30,7 @@ jobs:
       - name: Test report audit
         run: python -m pytest tests/test_audit.py
       - name: Test site build
-        run: python -m pytest tests/test_build.py
+        run: python -m pytest tests/test_build.py tests/test_home_results.py
       - name: Test research organization and assets
         run: python -m pytest tests/test_research.py
       - name: Test catalog

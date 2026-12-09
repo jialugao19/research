@@ -5,6 +5,9 @@ from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment
+from markupsafe import Markup
+
+from research_site.report_content import load_report_source, render_report_source
 
 from research_site.build_output import write_text
 from research_site.catalog import (
@@ -268,6 +271,7 @@ def render_research_pages(
     catalog: Catalog,
     environment: Environment,
     output_root: Path,
+    content_root: Path,
     base_url: str,
     common: dict[str, Any],
     reports_by_project: dict[str, list[Report]],
@@ -290,12 +294,22 @@ def render_research_pages(
         project.id: (experiments_by_project[project.id][0] if experiments_by_project[project.id] else None)
         for project in catalog.projects
     }
+    # Read the approved summary from the same immutable bundle as its full report.
+    results = []
+    for report_id in catalog.home_result_ids:
+        if (content_root / "home-hidden" / report_id).is_file():
+            continue
+        report = catalog.report_by_id[report_id]
+        source = load_report_source(content_root / report.content_file)
+        excerpt = render_report_source(source, summary_only=True)
+        results.append((report, Markup(excerpt.body_html)))
     index = environment.get_template("index.html").render(
         **common,
         active_project=None,
         active_report=None,
         research_projects=catalog.research_projects,
         infrastructure_projects=catalog.infrastructure_projects,
+        results=results,
         latest_project_reports=latest_project_reports,
         reports_by_project=reports_by_project,
         experiments_by_project=experiments_by_project,

@@ -59,3 +59,15 @@
   .sidebar-taxonomy-toggle span { transition: none; }
 }
 .markdown { overflow-wrap: anywhere; }
+
+.latest-result { border-bottom: 1px solid var(--line, #ddd); padding: 1.5rem 0; min-width: 0; }
+.latest-result header h2 { margin: .4rem 0 1rem; }
+.latest-result footer { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; }
+.latest-result label { font-size: .9rem; cursor: pointer; }
+.latest-result input { vertical-align: middle; }
+.latest-result [role=alert] { color: #9d3029; }
+.latest-result .report-body { padding: .75rem 0; }
+.latest-result .report-body > p { margin-inline: 0; }
+.latest-result .table-scroll:first-of-type table { width: 100%; min-width: 0; table-layout: fixed; }
+.latest-result .table-scroll:first-of-type :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
+.latest-result .table-scroll:first-of-type :is(th, td):first-child { width: 7.5em; }
