@@ -2056,3 +2056,84 @@ experiments:
     - report_id: r008-r010-oos-2025
       asset: images/common-monthly-ic.png
       title: 32 个模型的共同样本月度 IC
+
+  - id: r008-minute-filters-comparison
+    project: prediction-nn-1min
+    title: R008 · 分钟过滤与市场 Context
+    experiment_type: evaluation
+    model: GRU 与 Transformer
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-09'
+    method: R008 的 18 个快照使用 60 × 41 的分钟窗口. base 为通用池. limit2 排除距离涨跌停不足 2% 的端点, zero3 排除连续至少 3 分钟零成交, zero20 排除最近 60 分钟至少 20
+      分钟零成交, amount1 排除同分钟成交额 Bottom 1%. common 和 filtered 指构建 Context 的池. 每组与同主干通用基线在该组股票分钟键上的预测配对.
+    dataset: 2024 原 Test 逐日评分, 使用205个交易日. 2025 原生池覆盖 243 日. 共同池对齐全部 32 个模型的股票分钟, IC 和 RankIC 均按有效交易日等权.
+    decision_state: observe
+    objective: 在相同预测键上, 分别测量改变训练池与改变市场 Context 对 GRU 和 Transformer 的影响.
+    summary: GRU 的 8 个过滤组在原 Test 的 Top20 收益均低于各自同键基线. Transformer 的临板过滤组在通用和过滤后 Context 下分别提高 2.36 和 2.62 bps.
+    decision: 2025 年共同样本包含 224 日和 172,360,775 个股票分钟. 本系列的最高日均 IC 为 0.06510 (exp_195, gru-zero20-common).
+    report_ids:
+    - r008-minute-filters-comparison
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r008-minute-filters-context/README.md
+    featured: false
+  - id: r009-filtered-transformers-comparison
+    project: prediction-nn-1min
+    title: R009 · 两个过滤池的 Transformer 对照
+    experiment_type: evaluation
+    model: Transformer
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-09'
+    method: 6 个新快照复用 R008 的 60 × 41 分钟输入和 Train 统计量. limit2 排除临近涨跌停端点, zero3 排除连续 3 分钟零成交端点. 每个池分别与同池 R008 GRU 和 Transformer
+      对照. 两池的比较分别使用 160,584,952 和 162,988,938 个有效标签.
+    dataset: 2024 原 Test 逐日评分, 使用205个交易日. 2025 原生池覆盖 243 日. 共同池对齐全部 32 个模型的股票分钟, IC 和 RankIC 均按有效交易日等权.
+    decision_state: observe
+    objective: 固定输入、过滤池和选模条件, 比较 Temporal、iTransformer 和 Patch 与原 GRU、Transformer 的预测能力.
+    summary: 两个过滤池中, Patch 的 Test RankIC 均为三种 R009 架构最高, 仍分别低于同池 R008 Transformer 0.01097 和 0.01653.
+    decision: 2025 年共同样本包含 224 日和 172,360,775 个股票分钟. 本系列的最高日均 IC 为 0.03294 (exp_230, feature-zero3).
+    report_ids:
+    - r009-filtered-transformers-comparison
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r009-filtered-transformers/README.md
+    featured: false
+  - id: r010-dual-frequency-comparison
+    project: prediction-nn-1min
+    title: R010 · 双频预测、排名融合与 GRU 消融
+    experiment_type: evaluation
+    model: GRU 与 Transformer
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-09'
+    method: 在 R008 临板过滤池中, 60 × 41 分钟输入增加最近 120 秒 × 10 列秒频特征. 三种架构与各自历史分钟模型在交集上重排名. GRU 使用整个分钟截面的 latent_z. 原 Test 覆盖 204 日、159,792,040
+      个有效标签.
+    dataset: 2024 原 Test 逐日评分, 使用204个交易日. 2025 原生池覆盖 224 日. 共同池对齐全部 32 个模型的股票分钟, IC 和 RankIC 均按有效交易日等权.
+    decision_state: observe
+    objective: 检验新增秒频信息、排名融合、单项 GRU 结构改动及经 Validation 选择的组合.
+    summary: 原 Test 中, secz+secgru 相对双频 GRU 的日均 RankIC 增加 0.00772. 2025 年共同样本日均 IC 增加 0.00142, 12 个月中有 11 个月为正.
+    decision: 2025 年共同样本包含 224 日和 172,360,775 个股票分钟. 本系列的最高日均 IC 为 0.06690 (exp_262, secz+secgru).
+    report_ids:
+    - r010-dual-frequency-comparison
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r010-dual-frequency/README.md
+    featured: false
+
+  - id: r011-input-model-ablation
+    project: prediction-nn-1min
+    title: R011 · 双频输入与模型结构的三轮消融
+    experiment_type: evaluation
+    model: GRU 与 Transformer
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-09'
+    method: 三轮各 10 个配置, 在共同股票分钟上配对. 逐日等权 IC 和 RankIC, 按入选股票分钟汇总 Top20.
+    dataset: 2024 年 3-12 月, 204 个 Test 日. 长分钟窗取共同子集.
+    decision_state: observe
+    objective: 比较秒频来源、截面机制、表示、深度及历史窗口.
+    summary: 在 204 个 Test 日上, 盘口是单独加入时贡献最大的秒频特征组. 在 10 秒粒度下, 将历史从 120 秒延长至 300 秒使 Test IC 从 0.08852 提高到 0.09694.
+    decision: 同粒度长秒窗改善信号, 分钟截面标准化效果取决于主干.
+    report_ids:
+    - r011-input-model-ablation
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r011-wave3/README.md
+    featured: false

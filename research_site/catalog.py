@@ -350,6 +350,7 @@ class Catalog:
     experiments: tuple[Experiment, ...] = field(default_factory=tuple)
     studies: tuple[Study, ...] = field(default_factory=tuple)
     featured_report_id: str | None = None
+    home_result_ids: tuple[str, ...] = ()
     homepage: HomepageHighlights | None = None
     knowledge: KnowledgeCatalog | None = None
 
@@ -783,7 +784,7 @@ def _load_reports(
     path: Path,
     projects: tuple[Project, ...],
     research_stages: tuple[ResearchStageDefinition, ...],
-) -> tuple[tuple[Report, ...], str]:
+) -> tuple[tuple[Report, ...], str, tuple[str, ...]]:
     raw = _load_yaml(path, supported_versions=(2,))
     featured_report_id = _require_slug(raw.get("featured_report"), "featured_report")
     raw_reports = raw.get("reports")
@@ -942,7 +943,13 @@ def _load_reports(
         raise CatalogError(f"featured_report references unknown report {featured_report_id}")
     if featured_report_id in successors:
         raise CatalogError(f"featured_report must select a current report, not {featured_report_id}")
-    return tuple(reports), featured_report_id
+    # Only approved current Markdown bundles can supply homepage evidence.
+    home_ids = _require_text_list(raw.get("home_results", []), "home_results")
+    _unique(list(home_ids), "home_results")
+    for report_id in home_ids:
+        if report_id not in report_by_id or report_id in successors or not report_by_id[report_id].is_markdown:
+            raise CatalogError(f"home_results requires a current Markdown report: {report_id}")
+    return tuple(reports), featured_report_id, home_ids
 
 
 def parse_metrics(values: Any, context: str) -> tuple[Metric, ...]:
@@ -1446,7 +1453,7 @@ def load_catalog(content_root: Path) -> Catalog:
     categories, projects = _load_projects(
         content_root / "projects.yaml", research_stages, research_taxonomy
     )
-    reports, featured_report_id = _load_reports(
+    reports, featured_report_id, home_ids = _load_reports(
         content_root / "reports.yaml", projects, research_stages
     )
     experiments = _load_experiments(
@@ -1483,6 +1490,7 @@ def load_catalog(content_root: Path) -> Catalog:
         experiments=catalog.experiments,
         studies=catalog.studies,
         featured_report_id=catalog.featured_report_id,
+        home_result_ids=home_ids,
         homepage=_load_homepage(content_root / "highlights.yaml", catalog),
         knowledge=knowledge,
     )

@@ -1,0 +1,592 @@
+dataset: 2021-2023 年训练, 2024 年 1-2 月 Validation, 3-12 月 Test. 标签为 t+1 到 t+11 分钟的收盘价对数收益.
+rows:
+- arm: context
+  experiment: exp_265
+  group: 第一轮 · 秒频特征与截面机制
+  change: 模型改动. 将股票自身的 GRU 表示与 leave-one-out 截面 z-score 拼接.
+  baseline: exp_274 / local
+  ic: 0.08073381302653994
+  rank_ic: 0.044083722661597456
+  top20: 22.280291189179852
+  inputs: 分钟特征使用训练期统计量标准化. 模型仅读取分钟分支, 沿用双频样本键.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.06810, Test RankIC 0.02937, Top20 18.10 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+4.18 bps).
+  highlight: gain
+  note: 加入统计 Context 后三项指标提高
+  extra: '补充对照: 全秒频 exp_262 在相同样本的 Test IC 为 0.09735, Test RankIC 为 0.06150, Top20 为 25.63 bps.'
+- arm: price
+  experiment: exp_275
+  group: 第一轮 · 秒频特征与截面机制
+  change: 双频输入. 秒频分支仅启用价格 (mid return, 1 列).
+  baseline: exp_265 / context
+  ic: 0.07754628000344999
+  rank_ic: 0.04190698640149024
+  top20: 20.241205676986212
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 在归一化后将屏蔽列置零, 保持 10 维秒频接口.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.08073, Test RankIC 0.04408, Top20 22.28 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-2.04 bps).
+- arm: trades
+  experiment: exp_269
+  group: 第一轮 · 秒频特征与截面机制
+  change: 双频输入. 秒频分支仅启用成交 (成交额和买卖量失衡, 2 列).
+  baseline: exp_265 / context
+  ic: 0.08564480482356791
+  rank_ic: 0.05006394701946158
+  top20: 23.210171208513156
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 在归一化后将屏蔽列置零, 保持 10 维秒频接口.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.08073, Test RankIC 0.04408, Top20 22.28 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+0.93 bps).
+- arm: book
+  experiment: exp_270
+  group: 第一轮 · 秒频特征与截面机制
+  change: 双频输入. 秒频分支仅启用盘口 (价差、深度、失衡、委托和报价年龄, 7 列).
+  baseline: exp_265 / context
+  ic: 0.09474933358490194
+  rank_ic: 0.059122023157172014
+  top20: 24.77689179323971
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 在归一化后将屏蔽列置零, 保持 10 维秒频接口.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.08073, Test RankIC 0.04408, Top20 22.28 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+2.50 bps).
+  highlight: gain
+  note: 盘口单组对 IC 和 Top20 的改善最大
+- arm: without-price
+  experiment: exp_272
+  group: 第一轮 · 秒频特征与截面机制
+  change: 输入改动. 屏蔽价格 (mid return, 1 列).
+  baseline: exp_262 / 全部秒频
+  ic: 0.09395934943260605
+  rank_ic: 0.059517464417928406
+  top20: 24.742016415146313
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 在归一化后将屏蔽列置零, 保持 10 维秒频接口.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.89 bps).
+- arm: without-trades
+  experiment: exp_276
+  group: 第一轮 · 秒频特征与截面机制
+  change: 输入改动. 屏蔽成交 (成交额和买卖量失衡, 2 列).
+  baseline: exp_262 / 全部秒频
+  ic: 0.09419073898578921
+  rank_ic: 0.05822578300590232
+  top20: 24.92740664851584
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 在归一化后将屏蔽列置零, 保持 10 维秒频接口.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.70 bps).
+- arm: without-book
+  experiment: exp_266
+  group: 第一轮 · 秒频特征与截面机制
+  change: 输入改动. 屏蔽盘口 (价差、深度、失衡、委托和报价年龄, 7 列).
+  baseline: exp_262 / 全部秒频
+  ic: 0.0876500782682353
+  rank_ic: 0.0505441013897211
+  top20: 23.698555057922164
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 在归一化后将屏蔽列置零, 保持 10 维秒频接口.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-1.93 bps).
+- arm: local
+  experiment: exp_274
+  group: 第一轮 · 秒频特征与截面机制
+  change: 模型改动. 移除统计 Context, 仅使用该股票的分钟 GRU 末状态.
+  baseline: exp_265 / context
+  ic: 0.06810228525073819
+  rank_ic: 0.029365910800957813
+  top20: 18.096533373703927
+  inputs: 分钟特征使用训练期统计量标准化. 模型仅读取分钟分支, 沿用双频样本键.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - relu-head-384
+  comparison: '配对基线: Test IC 0.08073, Test RankIC 0.04408, Top20 22.28 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-4.18 bps).
+- arm: attention
+  experiment: exp_271
+  group: 第一轮 · 秒频特征与截面机制
+  change: 模型改动. 对同分钟所有股票的 GRU 表示增加 6 头 Attention.
+  baseline: exp_274 / local
+  ic: -5.110693428640638e-05
+  rank_ic: 0.0012700579456291898
+  top20: 0.09476054723623983
+  inputs: 分钟特征使用训练期统计量标准化. 模型仅读取分钟分支, 沿用双频样本键.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 11,705.
+  architecture:
+  - gru-60-41
+  - peer-0-1
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.06810, Test RankIC 0.02937, Top20 18.10 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-18.00 bps).
+  highlight: loss
+  note: 仅开启股票 Attention 后 IC 接近零
+- arm: context-attention
+  experiment: exp_273
+  group: 第一轮 · 秒频特征与截面机制
+  change: 模型改动. 在统计 Context 旁增加股票 Attention, 两者并行读取局部表示.
+  baseline: exp_265 / context
+  ic: -0.0013235194105969035
+  rank_ic: -0.020189111309715513
+  top20: -0.5999241912740648
+  inputs: 分钟特征使用训练期统计量标准化. 模型仅读取分钟分支, 沿用双频样本键.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 11,705.
+  architecture:
+  - gru-60-41
+  - peer-1-1
+  - relu-head-1152
+  comparison: '配对基线: Test IC 0.08073, Test RankIC 0.04408, Top20 22.28 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-22.88 bps).
+- arm: gru-z
+  experiment: exp_283
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将分钟 pooled 特征改为同期截面 z-score, 保留时钟列.
+  baseline: exp_262
+  ic: 0.0873421193182406
+  rank_ic: 0.04620908073573676
+  top20: 24.810590115215213
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 截面统计取当时可观察的 limit2 股票. 将分钟 pooled 特征改为同期截面 z-score, 保留时钟列.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.82 bps).
+  highlight: loss
+  note: 相同标准化降低 GRU 指标
+- arm: gru-both
+  experiment: exp_286
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 41 列 pooled 与 40 列截面 z-score 拼为 81 列.
+  baseline: exp_262
+  ic: 0.07791699298007923
+  rank_ic: 0.045085861673406474
+  top20: 20.328325585034065
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 截面统计取当时可观察的 limit2 股票. 将 41 列 pooled 与 40 列截面 z-score 拼为
+    81 列.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 46,819.
+  architecture:
+  - gru-60-81
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-5.30 bps).
+  extra: '补充配对 gru-both-minus-z: IC -0.00943, RankIC -0.00112, Top20 -4.48 bps.'
+- arm: feature-z
+  experiment: exp_285
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将分钟 pooled 特征改为同期截面 z-score, 保留时钟列.
+  baseline: exp_250
+  ic: 0.07456489606709109
+  rank_ic: 0.051717162159223264
+  top20: 18.93046563851817
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 截面统计取当时可观察的 limit2 股票. 将分钟 pooled 特征改为同期截面 z-score, 保留时钟列.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - feature-41-d3
+  - query-41
+  - seconds-120-mlp
+  - fuse-256-0-0
+  - gelu-head-256
+  comparison: '配对基线: Test IC 0.06892, Test RankIC 0.03911, Top20 18.23 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+0.70 bps).
+  highlight: gain
+  note: 截面标准化改善 iTransformer
+- arm: feature-both
+  experiment: exp_284
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 41 列 pooled 与 40 列截面 z-score 拼为 81 列.
+  baseline: exp_250
+  ic: 0.051531620314726474
+  rank_ic: 0.03440660878982148
+  top20: 12.082056616126259
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 截面统计取当时可观察的 limit2 股票. 将 41 列 pooled 与 40 列截面 z-score 拼为
+    81 列.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 11,705.
+  architecture:
+  - feature-81-d3
+  - query-81
+  - seconds-120-mlp
+  - fuse-256-0-0
+  - gelu-head-256
+  comparison: '配对基线: Test IC 0.06892, Test RankIC 0.03911, Top20 18.23 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-6.15 bps).
+  extra: '补充配对 feature-both-minus-z: IC -0.02303, RankIC -0.01731, Top20 -6.85 bps.'
+- arm: history60
+  experiment: exp_281
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 1 秒粒度窗口由 120 秒缩短为 60 秒.
+  baseline: exp_262
+  ic: 0.09188104544758542
+  rank_ic: 0.0550481172120051
+  top20: 24.607081082939626
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-1.02 bps).
+  extra: '补充配对 history60-minus30: IC -0.00001, RankIC -0.00118, Top20 +0.55 bps.'
+- arm: history30
+  experiment: exp_282
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 1 秒粒度窗口由 120 秒缩短为 30 秒.
+  baseline: exp_262
+  ic: 0.09189496389053646
+  rank_ic: 0.056226252496840455
+  top20: 24.052311921242737
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-30-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-1.58 bps).
+- arm: grain2
+  experiment: exp_287
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 120 秒窗口按 2 秒聚合, 由 120 步变为 60 步.
+  baseline: exp_262
+  ic: 0.09616404355178837
+  rank_ic: 0.061492634234672876
+  top20: 25.429143961064202
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 报价取区间末, 流量在区间内聚合.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.20 bps).
+  extra: '补充配对 grain2-minus-history60: IC +0.00428, RankIC +0.00644, Top20 +0.82 bps.'
+- arm: grain5
+  experiment: exp_288
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 120 秒窗口按 5 秒聚合, 由 120 步变为 24 步.
+  baseline: exp_262
+  ic: 0.09670163056623415
+  rank_ic: 0.06139303198609306
+  top20: 25.47115062492144
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 报价取区间末, 流量在区间内聚合.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-24-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.16 bps).
+  extra: '补充配对 grain5-minus2: IC +0.00054, RankIC -0.00010, Top20 +0.04 bps.'
+- arm: grain10
+  experiment: exp_289
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 120 秒窗口按 10 秒聚合, 由 120 步变为 12 步.
+  baseline: exp_262
+  ic: 0.08851631920391445
+  rank_ic: 0.051832235413524705
+  top20: 23.447347825614568
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 报价取区间末, 流量在区间内聚合.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-12-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09735, Test RankIC 0.06150, Top20 25.63 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-2.18 bps).
+  extra: '补充配对 grain10-minus5: IC -0.00819, RankIC -0.00956, Top20 -2.02 bps.'
+- arm: book-grain5
+  experiment: exp_290
+  group: 第二轮 · 分钟表示与秒频粒度
+  change: 输入改动. 将 120 秒窗口按 5 秒聚合, 由 120 步变为 24 步. 仅保留盘口.
+  baseline: exp_270 / book
+  ic: 0.09396393720139481
+  rank_ic: 0.058924592110588724
+  top20: 24.745317329519843
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0. 报价取区间末, 流量在区间内聚合.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-24-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09475, Test RankIC 0.05912, Top20 24.78 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.03 bps).
+  extra: '补充配对 book-compression-interaction: IC -0.00014, RankIC -0.00009, Top20 +0.13 bps.'
+- arm: feature-z-l2
+  experiment: exp_292
+  group: 第三轮 · 编码结构与历史窗口
+  change: 模型改动. feature-token Transformer 深度由 3 层改为 2 层.
+  baseline: exp_285/feature-z
+  ic: 0.07700532724741564
+  rank_ic: 0.053982621298370205
+  top20: 19.582138926263298
+  inputs: 分钟 40 列使用当时可观察股票的截面 z-score, 时钟列沿用 pooled 值. 秒频分支使用训练期统计量.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - feature-41-d2
+  - query-41
+  - seconds-120-mlp
+  - fuse-256-0-0
+  - gelu-head-256
+  comparison: '配对基线: Test IC 0.07456, Test RankIC 0.05172, Top20 18.93 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+0.65 bps).
+  highlight: gain
+  note: 减少一层后 IC 和 Top20 提高
+- arm: feature-z-l4
+  experiment: exp_293
+  group: 第三轮 · 编码结构与历史窗口
+  change: 模型改动. feature-token Transformer 深度由 3 层改为 4 层.
+  baseline: exp_285/feature-z
+  ic: 0.07339554033698399
+  rank_ic: 0.05132716299104973
+  top20: 18.2176571448469
+  inputs: 分钟 40 列使用当时可观察股票的截面 z-score, 时钟列沿用 pooled 值. 秒频分支使用训练期统计量.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - feature-41-d4
+  - query-41
+  - seconds-120-mlp
+  - fuse-256-0-0
+  - gelu-head-256
+  comparison: '配对基线: Test IC 0.07456, Test RankIC 0.05172, Top20 18.93 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.71 bps).
+- arm: patch-z-l2
+  experiment: exp_294
+  group: 第三轮 · 编码结构与历史窗口
+  change: 模型改动. 保持 2 层, 由特征 token 换为 5 分钟滑动 patch.
+  baseline: exp_292/feature-z-l2
+  ic: 0.07539820914636072
+  rank_ic: 0.050830799587759115
+  top20: 18.783079226196033
+  inputs: 分钟 40 列使用当时可观察股票的截面 z-score, 时钟列沿用 pooled 值. 秒频分支使用训练期统计量.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - patch-41-d2
+  - query-41
+  - seconds-120-mlp
+  - fuse-256-0-0
+  - gelu-head-256
+  comparison: '配对基线: Test IC 0.07701, Test RankIC 0.05398, Top20 19.58 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.80 bps).
+- arm: patch-z-l3
+  experiment: exp_295
+  group: 第三轮 · 编码结构与历史窗口
+  change: 模型改动. 保持 3 层, 由特征 token 换为 5 分钟滑动 patch.
+  baseline: exp_285/feature-z
+  ic: 0.07257759844761083
+  rank_ic: 0.050897407312961385
+  top20: 17.991546880215584
+  inputs: 分钟 40 列使用当时可观察股票的截面 z-score, 时钟列沿用 pooled 值. 秒频分支使用训练期统计量.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - patch-41-d3
+  - query-41
+  - seconds-120-mlp
+  - fuse-256-0-0
+  - gelu-head-256
+  comparison: '配对基线: Test IC 0.07456, Test RankIC 0.05172, Top20 18.93 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.94 bps).
+- arm: sec-attn-g2
+  experiment: exp_296
+  group: 第三轮 · 编码结构与历史窗口
+  change: 模型改动. 在 2 秒粒度下用单层 RoPE Transformer 取代秒频 GRU.
+  baseline: exp_287/grain2
+  ic: 0.09038953916272185
+  rank_ic: 0.05346518924026208
+  top20: 24.413931046497815
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-attn
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09616, Test RankIC 0.06149, Top20 25.43 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-1.02 bps).
+- arm: sec-attn-g5
+  experiment: exp_297
+  group: 第三轮 · 编码结构与历史窗口
+  change: 模型改动. 在 5 秒粒度下用单层 RoPE Transformer 取代秒频 GRU.
+  baseline: exp_288/grain5
+  ic: 0.09430894429049279
+  rank_ic: 0.05810468556384017
+  top20: 24.770846420411274
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-24-attn
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09670, Test RankIC 0.06139, Top20 25.47 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.70 bps).
+- arm: sec300-g5
+  experiment: exp_298
+  group: 第三轮 · 编码结构与历史窗口
+  change: 输入改动. 保持 5 秒粒度, 秒频历史由 120 秒延长至 300 秒.
+  baseline: exp_288/grain5
+  ic: 0.0983691703137417
+  rank_ic: 0.06276464872603134
+  top20: 26.03365164714162
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09670, Test RankIC 0.06139, Top20 25.47 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+0.56 bps).
+  extra: '另与 exp_287 / grain2 的 60 步对照: Test IC 0.09616, Test RankIC 0.06149, Top20 25.43 bps. 两边均为 60 步, 覆盖和粒度同时改变.'
+- arm: sec300-g10
+  experiment: exp_299
+  group: 第三轮 · 编码结构与历史窗口
+  change: 输入改动. 保持 10 秒粒度, 秒频历史由 120 秒延长至 300 秒.
+  baseline: exp_289/grain10
+  ic: 0.09693570489234797
+  rank_ic: 0.062068909607174955
+  top20: 25.479256276755937
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-30-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.08852, Test RankIC 0.05183, Top20 23.45 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+2.03 bps).
+  highlight: gain
+  note: 延长秒窗提高 IC 和 Top20
+- arm: min30-g5
+  experiment: exp_300
+  group: 第三轮 · 编码结构与历史窗口
+  change: 输入改动. 秒频维持 120 秒和 5 秒粒度, 分钟历史由 60 改为 30 分钟.
+  baseline: exp_288/grain5
+  ic: 0.09267250730462664
+  rank_ic: 0.05774386111083596
+  top20: 24.716112248792907
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: 同批 Test 股票分钟, 204 日, 159,792,040 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-30-41
+  - peer-1-0
+  - seconds-24-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.09670, Test RankIC 0.06139, Top20 25.47 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.76 bps).
+- arm: min120-g5
+  experiment: exp_301
+  group: 第三轮 · 编码结构与历史窗口
+  change: 输入改动. 秒频维持 120 秒和 5 秒粒度, 分钟历史由 60 改为 120 分钟.
+  baseline: exp_288/grain5
+  ic: 0.1046630469693378
+  rank_ic: 0.049960358125419164
+  top20: 24.66074070198921
+  inputs: 分钟特征使用训练期统计量标准化. 秒频按训练期统计量逐列标准化, 缺失值在标准化后填 0.
+  sample: '共同子集: 204 日, 107,933,131 个股票分钟, 100,045,436 个有效标签.'
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 66,085.
+  architecture:
+  - gru-120-41
+  - peer-1-0
+  - seconds-24-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: '配对基线: Test IC 0.10316, Test RankIC 0.05201, Top20 24.99 bps.'
+  conclusion: IC 上升, RankIC 下降, Top20 下降 (-0.33 bps).
+  extra: 基线在相同股票分钟上重新评分. 日内完整长窗同时改变训练覆盖、截面同伴和更新数.
+  highlight: loss
+  note: 共同子集 IC 上升, RankIC 和 Top20 下降
+  subset: 共同子集 · 107,933,131 个股票分钟

@@ -1,5 +1,10 @@
 schema_version: 2
 featured_report: 0807-stock1s-fold0-full-evaluation
+home_results:
+  - r011-input-model-ablation
+  - r008-minute-filters-comparison
+  - r009-filtered-transformers-comparison
+  - r010-dual-frequency-comparison
 reports:
   - id: 0502-index-6backtest
     published_sha256: cfb42f2cca5192df331b85eba5f001df84e24b091fe2845f0130b6811e5ee86e
@@ -428,3 +433,41 @@ reports:
     bundle_sha256: 4c1a271c47799fcc28eec5f046ec332263b07dea047d6d66ae62c2e2bef7a92d
     match_method: path-evidence
     match_evidence: ashare-gru-10min-1min/reports/r008-r010-oos-2025/report.html
+
+  - id: r008-minute-filters-comparison
+    hero_image: images/monthly-ic.png
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r008-minute-filters-comparison/report.md
+    bundle_sha256: 0470d4497e698e59d4656c22b307304998efc8e99c3de2003b7e5a54ab4d5455
+    match_method: path-evidence
+    match_evidence: experiment-archive/ashare-gru-10min-1min/r008-minute-filters-context/README.md
+  - id: r009-filtered-transformers-comparison
+    hero_image: images/monthly-ic.png
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r009-filtered-transformers-comparison/report.md
+    bundle_sha256: 23840bbc4c82a016cf45682e9366fa5f110a38192653bc2c6ae2e72b480d1cca
+    match_method: path-evidence
+    match_evidence: experiment-archive/ashare-gru-10min-1min/r009-filtered-transformers/README.md
+  - id: r010-dual-frequency-comparison
+    hero_image: images/monthly-ic.png
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r010-dual-frequency-comparison/report.md
+    bundle_sha256: 9e7f58eeab73ba80bac8a41fd4eef1a6a63178cc1a22ccaea703759aa8556d33
+    match_method: path-evidence
+    match_evidence: experiment-archive/ashare-gru-10min-1min/r010-dual-frequency/README.md
+
+  - id: r011-input-model-ablation
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r011-input-model-ablation/report.md
+    hero_image: images/paired-test-ic.png
+    bundle_sha256: bdd84e6fc3000b69aa09d4ba7964c9ede05c62450173c0e32921bdf767efc292
+    match_method: path-evidence
+    match_evidence: experiment-archive/ashare-gru-10min-1min/r011-wave3/README.md

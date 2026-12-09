@@ -137,6 +137,7 @@ def _render_site(
         catalog,
         environment,
         output_root,
+        site_root / "content",
         base_url,
         common,
         reports_by_project,

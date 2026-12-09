@@ -330,3 +330,33 @@
     });
   }
 })();
+
+document.addEventListener("change", async (event) => {
+  const checkbox = event.target.closest("input[data-hide-result]");
+  if (!checkbox || !checkbox.checked) return;
+  const card = checkbox.closest("article");
+  checkbox.disabled = true;
+  try {
+    const response = await fetch("/api/home-results/" + checkbox.dataset.hideResult + "/hide", {
+      method: "POST", headers: { "X-Home-Result": "hide" },
+    });
+    if (response.status !== 204) throw new Error(String(response.status));
+    const next = card.nextElementSibling || document.querySelector("#questions");
+    card.remove();
+    next?.querySelector("a")?.focus();
+  } catch (error) {
+    checkbox.checked = false;
+    checkbox.disabled = false;
+    card.querySelector("[role=alert]").textContent = "隐藏失败, 请重试.";
+  }
+});
+
+document.addEventListener("click", (event) => {
+  // Delegate clicks from the row and native keyboard activation from its button.
+  const row = event.target.closest(".experiment-result");
+  if (!row) return;
+  const button = row.querySelector(".experiment-toggle");
+  const detail = document.getElementById(button.getAttribute("aria-controls"));
+  detail.hidden = !detail.hidden;
+  button.setAttribute("aria-expanded", String(!detail.hidden));
+});

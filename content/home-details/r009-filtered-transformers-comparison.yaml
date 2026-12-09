@@ -1,0 +1,112 @@
+dataset: 2021-2023 年训练, 2024 年 1-2 月 Validation, 3-12 月 Test. 标签为 t+1 到 t+11 分钟的收盘价对数收益.
+rows:
+- arm: patch-limit2
+  experiment: exp_225
+  group: 过滤池内的架构对照
+  change: 模型改动. 以 5 分钟滑窗作为 token, 用末分钟 query 读取.
+  baseline: exp_190 / 同池 Transformer
+  ic: 0.05072396911145932
+  rank_ic: 0.03171032496822519
+  top20: 12.543547802123646
+  inputs: 分钟特征使用训练期统计量标准化. 排除距涨跌停不足 2% 的端点.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp32. 选中 step 58,524.
+  architecture:
+  - patch-41-d3
+  - query-41
+  - gelu-head-192
+  comparison: '配对基线: Test IC 0.07858, Test RankIC 0.04268, Top20 21.47 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-8.93 bps).
+  extra: '同池 GRU 对照: Test IC 0.08291, Test RankIC 0.04410, Top20 22.62 bps.'
+  highlight: loss
+  note: 同池三种新架构中 RankIC 最高, 仍低于基线
+- arm: patch-zero3
+  experiment: exp_226
+  group: 过滤池内的架构对照
+  change: 模型改动. 以 5 分钟滑窗作为 token, 用末分钟 query 读取.
+  baseline: exp_194 / 同池 Transformer
+  ic: 0.052162673321988304
+  rank_ic: 0.028773691712892804
+  top20: 12.903064326075649
+  inputs: 分钟特征使用训练期统计量标准化. 排除连续至少 3 分钟零成交端点.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp32. 选中 step 58,524.
+  architecture:
+  - patch-41-d3
+  - query-41
+  - gelu-head-192
+  comparison: '配对基线: Test IC 0.08144, Test RankIC 0.04531, Top20 21.99 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-9.09 bps).
+  extra: '同池 GRU 对照: Test IC 0.08637, Test RankIC 0.04647, Top20 23.05 bps.'
+  highlight: loss
+  note: 同池三种新架构中 RankIC 最高, 仍低于基线
+- arm: temporal-limit2
+  experiment: exp_227
+  group: 过滤池内的架构对照
+  change: 模型改动. 保留时序 Transformer, 移除股票间 Attention 和市场 Context.
+  baseline: exp_190 / 同池 Transformer
+  ic: 0.04457411430108768
+  rank_ic: 0.016500955961125496
+  top20: 11.430884975094715
+  inputs: 分钟特征使用训练期统计量标准化. 排除距涨跌停不足 2% 的端点.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - temporal-minutes
+  - relu-head-192
+  comparison: '配对基线: Test IC 0.07858, Test RankIC 0.04268, Top20 21.47 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-10.04 bps).
+  extra: '同池 GRU 对照: Test IC 0.08291, Test RankIC 0.04410, Top20 22.62 bps.'
+- arm: temporal-zero3
+  experiment: exp_228
+  group: 过滤池内的架构对照
+  change: 模型改动. 保留时序 Transformer, 移除股票间 Attention 和市场 Context.
+  baseline: exp_194 / 同池 Transformer
+  ic: 0.04996278563477765
+  rank_ic: 0.02321452885556063
+  top20: 13.097259728949375
+  inputs: 分钟特征使用训练期统计量标准化. 排除连续至少 3 分钟零成交端点.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - temporal-minutes
+  - relu-head-192
+  comparison: '配对基线: Test IC 0.08144, Test RankIC 0.04531, Top20 21.99 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-8.90 bps).
+  extra: '同池 GRU 对照: Test IC 0.08637, Test RankIC 0.04647, Top20 23.05 bps.'
+- arm: feature-limit2
+  experiment: exp_229
+  group: 过滤池内的架构对照
+  change: 模型改动. 以每个特征的 60 分钟历史作为一个 token, 用末分钟 query 读取.
+  baseline: exp_190 / 同池 Transformer
+  ic: 0.04737946786042106
+  rank_ic: 0.024233198379544758
+  top20: 12.381491252578087
+  inputs: 分钟特征使用训练期统计量标准化. 排除距涨跌停不足 2% 的端点.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - feature-41-d3
+  - query-41
+  - gelu-head-192
+  comparison: '配对基线: Test IC 0.07858, Test RankIC 0.04268, Top20 21.47 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-9.09 bps).
+  extra: '同池 GRU 对照: Test IC 0.08291, Test RankIC 0.04410, Top20 22.62 bps.'
+- arm: feature-zero3
+  experiment: exp_230
+  group: 过滤池内的架构对照
+  change: 模型改动. 以每个特征的 60 分钟历史作为一个 token, 用末分钟 query 读取.
+  baseline: exp_194 / 同池 Transformer
+  ic: 0.05394187342512387
+  rank_ic: 0.01727324893645786
+  top20: 13.23055423749
+  inputs: 分钟特征使用训练期统计量标准化. 排除连续至少 3 分钟零成交端点.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 35,115.
+  architecture:
+  - feature-41-d3
+  - query-41
+  - gelu-head-192
+  comparison: '配对基线: Test IC 0.08144, Test RankIC 0.04531, Top20 21.99 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-8.76 bps).
+  extra: '同池 GRU 对照: Test IC 0.08637, Test RankIC 0.04647, Top20 23.05 bps.'

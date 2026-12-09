@@ -122,7 +122,7 @@ def test_research_overview_and_assessments_use_the_shared_document_template() ->
     assert "{% macro primary_evidence(" in experiment
     assert 'class="knowledge-section primary-evidence"' in experiment
     assert "<h2>Primary result</h2>" in experiment
-    assert "primary_evidence(" in overview
+    assert '{% include "_home_results.html" %}' in overview
     assert "experiment_table(experiments" in project
     assert "research-questions" in project
     assert "taxonomy_tree(" in stage
@@ -282,18 +282,13 @@ def test_homepage_shows_latest_report_once_per_project(root_build) -> None:
     assert "Prediction-NN 1min" in index
     assert "Prediction-NN 1s" in index
     assert "Research infrastructure" in index
-    assert 'id="primary-result" class="knowledge-section primary-evidence"' in index
-    assert "<h2>Primary result</h2>" in index
-    assert "1s GRU384 Baseline Evaluation" in index
-    assert "Stock1s Fold0 Corrected Full Evaluation" in index
-    assert 'href="/reports/prediction-nn/0807-stock1s-fold0-full-evaluation/"' in index
-    assert "assets/report-heroes/0802-stock1s-gru384-v2.png" not in index
-    assert "quant-chart" not in index
-    assert "research-metrics" not in index
-    assert "0.09842" in index
-    assert "0.09469" in index
-    assert "7,947,567" in index
-    assert "-18.27" in index
+    for rid in catalog.home_result_ids:
+        hidden = (SITE_ROOT / "content/home-hidden" / rid).is_file()
+        assert (f'data-report="{rid}"' in index) == (not hidden)
+        if not hidden and catalog.report_by_id[rid].hero_image:
+            card = BeautifulSoup(index, "html.parser").select_one(f'article[data-report="{rid}"]')
+            assert card.select_one(".report-figure img")["src"].startswith("data:image/")
+        assert (output / catalog.report_by_id[rid].route / "index.html").is_file()
     assert "Rejected ideas" in index
     assert "Attention representation" in index
     assert "TCN architecture" in index
@@ -551,7 +546,7 @@ def test_catalog_json_keeps_internal_presentation_fields_private(root_build) -> 
     assert '"research_taxonomy"' in payload
     assert '"subproject"' not in payload
     assert '"tracks"' not in payload
-    assert payload.count('"is_current": true') == 27
+    assert payload.count('"is_current": true') == 31
 
 
 def test_atomic_build_preserves_previous_output_when_validation_fails(tmp_path: Path) -> None:
@@ -630,3 +625,25 @@ def test_catalog_json_excludes_private_evidence_paths(root_build) -> None:
     assert "/home/" not in payload
     assert "/data-cache/" not in payload
     assert "evidence_ref" not in payload
+
+def test_home_tables_cover_the_archived_experiments(root_build) -> None:
+    # Check the series tables and the exceptional paired universe.
+    _, output = root_build
+    soup = BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
+    sizes = {"r008": 18, "r009": 6, "r010": 10, "r011": 30}
+    for card in soup.select(".latest-result"):
+        series = card["data-report"][:4]
+        assert len(card.select("table")) == 1
+        assert len(card.select(".experiment-result")) == sizes[series]
+        assert [h.get_text(strip=True) for h in card.select("thead th")][-3:] == [
+            "Test IC", "Test RankIC", "Top20 (bps)",
+        ]
+        for toggle in card.select(".experiment-toggle"):
+            detail = card.find(id=toggle["aria-controls"])
+            assert detail.has_attr("hidden") and detail.select(".model-flow li")
+        if series == "r011":
+            assert [g.get_text(strip=True)[:2] for g in card.select(".result-group")] == ["第一", "第二", "第三"]
+            subset = card.select_one(".result-subset")
+            assert "107,933,131" in subset.get_text()
+            group = subset.find_parent("tr")
+            assert group.select_one('[data-label="Test IC"]').get_text() == "0.10466"
