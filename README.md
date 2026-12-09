@@ -181,6 +181,6 @@ Study 和 Experiment, 对照源内容检查全部图片和表格, 在独立预�
 
 ## 首页实验对照
 
-首页按 `content/reports.yaml` 的 `home_results` 顺序展示指定报告. 调用示例为 `$publish-research-site 用 $exp-report 将 prediction-nn-1min 的 R008、R009、R010 分别比较并展示在首页`. 发布时将每个系列登记为一个当前 Markdown 报告, 按实验大纲将各节关键证据和配对表写入“摘要”, 再将报告 ID 列入 `home_results`. 同一摘要用于首页和完整离线报告. 通过报告的 `hero_image` 选择正文中的一张图, 首页沿用原图和图注. 更多研究问题继续读取专题的 `finding`.
+首页按 `content/reports.yaml` 的 `home_results` 顺序展示系列报告. 调用示例为 `$publish-research-site 用 $exp-report 更新 R011`. 每个系列使用一个报告 ID. 在 `content/home-details/<报告 ID>.yaml` 按实际快照填写实验改动、配对基线、原 Test 绝对指标和总结, 引用同目录 `architectures.yaml` 的逐层计算路径. `highlight` 的 gain 和 loss 分别标出关键改善和退化, `note` 写明涉及的指标, 子集另填 `subset`. 首页保留报告核心结论和登记的原图, 每行可展开完整实验详情. 离线报告遵循原有 bundle 发布约定.
 
 常驻 nginx 首页允许任何访客勾选“对所有人隐藏此结果”. 服务将空标记写入 `content/home-hidden/<报告 ID>`, 刷新后所有访客看到同一结果. 更新 Compose 配置后运行 `docker compose up -d`. 标记目录需由运行服务的 UID/GID 写入, 默认 1005/1005, 可通过 RESEARCH_SITE_UID 和 RESEARCH_SITE_GID 指定. 将新增标记随下次站点发布纳入 Git 审查, Pages 构建便会排除该条. 静态预览与 Pages 仅展示结果. 新版本使用新的报告 ID.

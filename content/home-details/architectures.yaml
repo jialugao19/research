@@ -1,0 +1,218 @@
+gru-60-41:
+- 分钟输入 [N,60,41]
+- GRU 1 [41 → 384] · [N,60,384]
+- GRU 2 [384 → 384] · [N,60,384]
+- 末步 h [N,384]
+peer-1-0:
+- 同分钟截面 · h [N,384]
+- h ∥ leave-one-out z(h)
+- 拼接 [N,768]
+relu-head-768:
+- 输入 [N,768]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+market-minutes:
+- 分钟输入 [N,60,41]
+- Linear 41 → 192 + 学习位置 [N,60,192]
+- 3 × Pre-LN 时序块 · 6 头 × 32
+- u = x + MHA(LN(x)) · [N,60,192]
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- 末 token → LN [N,192]. 推理时末层 FFN 仅计算末 token [N,1,192].
+market-context:
+- 股票轴 [1,N,192]
+- 1 × Pre-LN · 6 头 × 32 · u = x + MHA(LN(x))
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- h [N,192] ∥ leave-one-out z(h) ∥ mean(φ(h))
+- 'φ: 2 × (Linear 192 → 192, LN, ReLU) · 广播均值'
+- 拼接 [N,576]
+relu-head-576:
+- 输入 [N,576]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+patch-41-d3:
+- 分钟输入 [N,60,41]
+- 5 分钟滑窗, 步长 1 → [N,56,205] → Linear 205 → 192
+- 3 × Pre-LN 块 [N,56,192]
+- u = x + MHA(LN(x)) · QKV 192 → 576 · 6 头 × 32 · RoPE
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- LN(memory) [N,56,192]
+query-41:
+- 末分钟 [N,1,41] → Linear → q [N,1,192]
+- q′ = q + CrossAttention(q, memory, memory) · 6 头 × 32
+- q′ + FFN(LN(q′)) · 192 → 768 → GELU → 192
+- 去除单 token 轴 [N,192]
+gelu-head-192:
+- LN [N,192]
+- Linear → GELU [N,512]
+- Linear → GELU [N,512]
+- Linear → 预测 [N,1]
+temporal-minutes:
+- 分钟输入 [N,60,41]
+- Linear 41 → 192 + 学习位置 [N,60,192]
+- 3 × Pre-LN 时序块 · 6 头 × 32
+- u = x + MHA(LN(x)) · [N,60,192]
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- 末 token → LN [N,192]
+relu-head-192:
+- 输入 [N,192]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+feature-41-d3:
+- 分钟输入 [N,60,41]
+- 转置 [N,41,60] → Linear 60 → 192 + 特征 ID
+- 3 × Pre-LN 块 [N,41,192]
+- u = x + MHA(LN(x)) · QKV 192 → 576 · 6 头 × 32
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- LN(memory) [N,41,192]
+seconds-120-mlp:
+- 并行秒频输入 [N,120,10]
+- 展平 [N,1200]
+- Linear 1200 → 128 · GELU
+- Linear 128 → 64 · GELU
+fuse-832-0-0:
+- 分钟表示 [N,768] ∥ 秒频表示 [N,64]
+- 拼接 [N,832]
+relu-head-832:
+- 输入 [N,832]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+fuse-256-0-0:
+- 分钟表示 [N,192] ∥ 秒频表示 [N,64]
+- 拼接 [N,256]
+gelu-head-256:
+- LN [N,256]
+- Linear → GELU [N,512]
+- Linear → GELU [N,512]
+- Linear → 预测 [N,1]
+fuse-896-1-0:
+- 分钟表示 [N,768] ∥ 秒频表示 [N,64] ∥ 秒频截面 z [N,64]
+- 拼接 [N,896]
+relu-head-896:
+- 输入 [N,896]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+fuse-848-0-1:
+- 分钟表示 [N,768] ∥ 秒频表示 [N,64] ∥ 4 列 × 4 个尾窗均值 [N,16]
+- 拼接 [N,848]
+relu-head-848:
+- 输入 [N,848]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+seconds-120-gru:
+- 并行秒频输入 [N,120,10]
+- 单层 GRU 10 → 64 · [N,120,64]
+- 末步 [N,64]
+rank-75-25:
+- exp_253 双频 GRU [N,1]   ∥   exp_250 双频 iTransformer [N,1]
+- 对两路分别按同分钟股票取平均并列百分位排名 [N,1]
+- 75% × GRU 排名 + 25% × iTransformer 排名 → [N,1]
+rank-50-50:
+- exp_253 双频 GRU [N,1]   ∥   exp_250 双频 iTransformer [N,1]
+- 对两路分别按同分钟股票取平均并列百分位排名 [N,1]
+- 50% × GRU 排名 + 50% × iTransformer 排名 → [N,1]
+relu-head-384:
+- 输入 [N,384]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+peer-0-1:
+- 同分钟截面 · h [N,384]
+- h ∥ 6 头股票 Attention(h) [1,N,384] → [N,384]
+- 拼接 [N,768]
+peer-1-1:
+- 同分钟截面 · h [N,384]
+- h ∥ leave-one-out z(h) ∥ 6 头股票 Attention(h) [1,N,384] → [N,384]
+- 拼接 [N,1152]
+relu-head-1152:
+- 输入 [N,1152]
+- Linear → LN → ReLU [N,512]
+- Linear → LN → ReLU [N,512]
+- Linear → 预测 [N,1]
+gru-60-81:
+- 分钟输入 [N,60,81]
+- GRU 1 [81 → 384] · [N,60,384]
+- GRU 2 [384 → 384] · [N,60,384]
+- 末步 h [N,384]
+feature-81-d3:
+- 分钟输入 [N,60,81]
+- 转置 [N,81,60] → Linear 60 → 192 + 特征 ID
+- 3 × Pre-LN 块 [N,81,192]
+- u = x + MHA(LN(x)) · QKV 192 → 576 · 6 头 × 32
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- LN(memory) [N,81,192]
+query-81:
+- 末分钟 [N,1,81] → Linear → q [N,1,192]
+- q′ = q + CrossAttention(q, memory, memory) · 6 头 × 32
+- q′ + FFN(LN(q′)) · 192 → 768 → GELU → 192
+- 去除单 token 轴 [N,192]
+seconds-60-gru:
+- 并行秒频输入 [N,60,10]
+- 单层 GRU 10 → 64 · [N,60,64]
+- 末步 [N,64]
+seconds-30-gru:
+- 并行秒频输入 [N,30,10]
+- 单层 GRU 10 → 64 · [N,30,64]
+- 末步 [N,64]
+seconds-24-gru:
+- 并行秒频输入 [N,24,10]
+- 单层 GRU 10 → 64 · [N,24,64]
+- 末步 [N,64]
+seconds-12-gru:
+- 并行秒频输入 [N,12,10]
+- 单层 GRU 10 → 64 · [N,12,64]
+- 末步 [N,64]
+feature-41-d2:
+- 分钟输入 [N,60,41]
+- 转置 [N,41,60] → Linear 60 → 192 + 特征 ID
+- 2 × Pre-LN 块 [N,41,192]
+- u = x + MHA(LN(x)) · QKV 192 → 576 · 6 头 × 32
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- LN(memory) [N,41,192]
+feature-41-d4:
+- 分钟输入 [N,60,41]
+- 转置 [N,41,60] → Linear 60 → 192 + 特征 ID
+- 4 × Pre-LN 块 [N,41,192]
+- u = x + MHA(LN(x)) · QKV 192 → 576 · 6 头 × 32
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- LN(memory) [N,41,192]
+patch-41-d2:
+- 分钟输入 [N,60,41]
+- 5 分钟滑窗, 步长 1 → [N,56,205] → Linear 205 → 192
+- 2 × Pre-LN 块 [N,56,192]
+- u = x + MHA(LN(x)) · QKV 192 → 576 · 6 头 × 32 · RoPE
+- v = u + FFN(LN(u)) · 192 → 768 → GELU → 192
+- LN(memory) [N,56,192]
+seconds-60-attn:
+- 并行秒频输入 [N,60,10]
+- Linear 10 → 32 · LN → QKV 32 → 96
+- 4 头 × 8 · Q/K 加 RoPE · 末 query 读取全窗
+- u = h末 + Linear(Attention) · [N,32]
+- u + FFN(LN(u)) · 32 → 120 → GELU → 32
+- Linear 32 → 64 · [N,64]
+seconds-24-attn:
+- 并行秒频输入 [N,24,10]
+- Linear 10 → 32 · LN → QKV 32 → 96
+- 4 头 × 8 · Q/K 加 RoPE · 末 query 读取全窗
+- u = h末 + Linear(Attention) · [N,32]
+- u + FFN(LN(u)) · 32 → 120 → GELU → 32
+- Linear 32 → 64 · [N,64]
+gru-30-41:
+- 分钟输入 [N,30,41]
+- GRU 1 [41 → 384] · [N,30,384]
+- GRU 2 [384 → 384] · [N,30,384]
+- 末步 h [N,384]
+gru-120-41:
+- 分钟输入 [N,120,41]
+- GRU 1 [41 → 384] · [N,120,384]
+- GRU 2 [384 → 384] · [N,120,384]
+- 末步 h [N,384]
+fusion-gru:
+- 第一路 · exp_253 双频 GRU
+fusion-feature:
+- 第二路 · exp_250 双频 iTransformer

@@ -350,3 +350,13 @@ document.addEventListener("change", async (event) => {
     card.querySelector("[role=alert]").textContent = "隐藏失败, 请重试.";
   }
 });
+
+document.addEventListener("click", (event) => {
+  // Delegate clicks from the row and native keyboard activation from its button.
+  const row = event.target.closest(".experiment-result");
+  if (!row) return;
+  const button = row.querySelector(".experiment-toggle");
+  const detail = document.getElementById(button.getAttribute("aria-controls"));
+  detail.hidden = !detail.hidden;
+  button.setAttribute("aria-expanded", String(!detail.hidden));
+});

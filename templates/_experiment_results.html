@@ -1,0 +1,41 @@
+<p class="result-finding">{{ report.summary }}</p>
+<p class="result-measures">2024 原 Test · IC 和 RankIC 为日均值, Top20 为每分钟选出的 20 只股票的平均收益.</p>
+<div class="result-matrix">
+<table>
+  <thead><tr><th scope="col">实验 / 变体</th><th scope="col">相对基线的改动</th><th scope="col">配对基线</th><th scope="col">Test IC</th><th scope="col">Test RankIC</th><th scope="col">Top20 (bps)</th></tr></thead>
+  {% for group, arms in groups.items() %}
+  <tbody>
+    <tr class="result-group"><th scope="rowgroup" colspan="6">{{ group }}</th></tr>
+    {% for row in arms %}
+    {% set detail_id = report.id ~ '-' ~ row.arm %}
+    <tr class="experiment-result {{ 'result-' ~ row.highlight if row.highlight is defined else '' }}">
+      <th scope="row"><button type="button" class="experiment-toggle" aria-expanded="false" aria-controls="{{ detail_id }}">
+        {% if row.experiment %}<small>{{ row.experiment }}</small>{% endif %}<span>{{ row.arm }}</span>
+      </button></th>
+      <td>{{ row.change }}{% if row.note is defined %}<strong class="result-note">{{ row.note }}</strong>{% endif %}
+        {% if row.subset is defined %}<small class="result-subset">{{ row.subset }}</small>{% endif %}</td>
+      <td data-label="配对基线">{{ row.baseline }}</td>
+      <td data-label="Test IC">{{ '%.5f'|format(row.ic) }}</td>
+      <td data-label="Test RankIC">{{ '%.5f'|format(row.rank_ic) }}</td>
+      <td data-label="Top20 (bps)">{{ '%.2f'|format(row.top20) }}</td>
+    </tr>
+    <tr class="experiment-detail" hidden id="{{ detail_id }}"><td colspan="6">
+      <h3>{{ row.arm }} · 实验总结</h3>
+      <dl>
+        <dt>实验与对照</dt><dd>{{ row.change }} 配对基线为 {{ row.baseline }}.</dd>
+        <dt>数据与标签</dt><dd>{{ details.dataset }} {{ row.sample }}</dd>
+        <dt>输入与处理</dt><dd>{{ row.inputs }}</dd>
+        <dt>模型与训练</dt><dd>{{ row.training }}</dd>
+        <dt>评价与结果</dt><dd>实验: Test IC {{ '%.5f'|format(row.ic) }}, Test RankIC {{ '%.5f'|format(row.rank_ic) }}, Top20 {{ '%.2f'|format(row.top20) }} bps. {{ row.comparison }}</dd>
+        <dt>配对结论</dt><dd>{{ row.conclusion }} {{ row.extra|default('') }}</dd>
+      </dl>
+      <figure class="model-flow">
+        <figcaption>模型架构 · N 为该分钟的股票数, ∥ 表示拼接或并行分支, + 表示逐元素相加.</figcaption>
+        {% for stage in row.architecture %}<ol aria-label="计算路径 {{ loop.index }}">{% for layer in architectures[stage] %}<li>{{ layer }}</li>{% endfor %}</ol>{% endfor %}
+      </figure>
+    </td></tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+</table>
+</div>

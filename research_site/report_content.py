@@ -327,6 +327,7 @@ def _prepare_tokens(tokens: list[Token]) -> tuple[list[Token], tuple[TocItem, ..
 
 def render_report_source(
     source: ReportSource, *, summary_only: bool = False, summary_image: str | None = None,
+    figure_only: bool = False,
 ) -> RenderedReport:
     """Render a validated source to self-contained report body HTML."""
     markdown = _markdown()
@@ -335,6 +336,9 @@ def render_report_source(
         # The validated first H2 is the summary. Reuse its tables, figures and captions in place.
         headings = [i for i, token in enumerate(tokens) if token.type == "heading_open" and token.tag == "h2"]
         summary = tokens[headings[0] + 3:headings[1]]
+        if figure_only:
+            # The structured home table supplies the summary; retain its approved figure.
+            summary = []
         if summary_image and not any(image.attrGet("src") == summary_image for image in _image_tokens(summary)):
             # Reuse the registered figure's original alt text, caption and immutable bytes.
             figure = next(image for image in _image_tokens(tokens) if image.attrGet("src") == summary_image)

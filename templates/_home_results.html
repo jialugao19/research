@@ -1,11 +1,12 @@
 <section class="latest-results" id="primary-result" aria-label="最新实验结果">
-{% for report, excerpt in results %}
+{% for report, excerpt, details, groups in results %}
 <!--home-result {{ report.id }}-->
 <article class="latest-result" data-report="{{ report.id }}">
   <header><p class="meta-line">{{ catalog.project_by_id[report.project].title }} · <time>{{ report.display_date }}</time></p>
     <h2><a href="{{ base_url }}{{ report.route }}">{{ report.title }}</a></h2>
     <!--home-hide-control-->
   </header>
+  {% if details %}{% include "_experiment_results.html" %}{% endif %}
   <div class="report-body markdown">{{ excerpt }}</div>
   <footer><a class="action-link" href="{{ base_url }}{{ report.route }}">完整实验报告 →</a>
   </footer>

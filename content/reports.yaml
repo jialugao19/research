@@ -1,6 +1,7 @@
 schema_version: 2
 featured_report: 0807-stock1s-fold0-full-evaluation
 home_results:
+  - r011-input-model-ablation
   - r008-minute-filters-comparison
   - r009-filtered-transformers-comparison
   - r010-dual-frequency-comparison
@@ -460,3 +461,13 @@ reports:
     bundle_sha256: 9e7f58eeab73ba80bac8a41fd4eef1a6a63178cc1a22ccaea703759aa8556d33
     match_method: path-evidence
     match_evidence: experiment-archive/ashare-gru-10min-1min/r010-dual-frequency/README.md
+
+  - id: r011-input-model-ablation
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r011-input-model-ablation/report.md
+    hero_image: images/paired-test-ic.png
+    bundle_sha256: bdd84e6fc3000b69aa09d4ba7964c9ede05c62450173c0e32921bdf767efc292
+    match_method: path-evidence
+    match_evidence: experiment-archive/ashare-gru-10min-1min/r011-wave3/README.md

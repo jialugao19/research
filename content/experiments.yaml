@@ -2117,3 +2117,23 @@ experiments:
     - r010-dual-frequency-comparison
     evidence_ref: experiment-archive/ashare-gru-10min-1min/r010-dual-frequency/README.md
     featured: false
+
+  - id: r011-input-model-ablation
+    project: prediction-nn-1min
+    title: R011 · 双频输入与模型结构的三轮消融
+    experiment_type: evaluation
+    model: GRU 与 Transformer
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-09'
+    method: 三轮各 10 个配置, 在共同股票分钟上配对. 逐日等权 IC 和 RankIC, 按入选股票分钟汇总 Top20.
+    dataset: 2024 年 3-12 月, 204 个 Test 日. 长分钟窗取共同子集.
+    decision_state: observe
+    objective: 比较秒频来源、截面机制、表示、深度及历史窗口.
+    summary: 在 204 个 Test 日上, 盘口是单独加入时贡献最大的秒频特征组. 在 10 秒粒度下, 将历史从 120 秒延长至 300 秒使 Test IC 从 0.08852 提高到 0.09694.
+    decision: 同粒度长秒窗改善信号, 分钟截面标准化效果取决于主干.
+    report_ids:
+    - r011-input-model-ablation
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r011-wave3/README.md
+    featured: false

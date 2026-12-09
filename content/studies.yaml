@@ -436,3 +436,17 @@ studies:
   caveats:
   - 交易成本和策略收益未在本轮评估.
   - 共同样本仅含获得合格秒频数据的日期.
+
+- id: r011-input-model-ablation
+  project_ids:
+  - prediction-nn-1min
+  title: 双频输入与编码器的配对消融
+  question: 哪些输入和模型改动改善固定测试池上的十分钟收益预测?
+  taxonomy_path: prediction-evaluation/model-comparison
+  experiment_ids:
+  - r011-input-model-ablation
+  report_ids:
+  - r011-input-model-ablation
+  conclusion: 在 204 个 Test 日上, 盘口是单独加入时贡献最大的秒频特征组. 在 10 秒粒度下, 将历史从 120 秒延长至 300 秒使 Test IC 从 0.08852 提高到 0.09694.
+  caveats:
+  - 单 seed, 单 epoch. 长分钟窗改变训练与测试覆盖.

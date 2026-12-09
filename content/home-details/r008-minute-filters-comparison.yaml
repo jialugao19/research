@@ -1,0 +1,314 @@
+dataset: 2021-2023 年训练, 2024 年 1-2 月 Validation, 3-12 月 Test. 标签为 t+1 到 t+11 分钟的收盘价对数收益.
+rows:
+- arm: gru-base-common
+  experiment: exp_185
+  group: 分钟过滤与市场 Context
+  change: 基线. 通用训练池和通用 Context.
+  baseline: exp_185 / 同键通用池
+  ic: 0.08743366285055443
+  rank_ic: 0.0488207881644573
+  top20: 23.664714218828586
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 基线. 通用训练池和通用 Context.
+  sample: 205 日, 同键 163,691,437 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08743, Test RankIC 0.04882, Top20 23.66 bps.'
+  conclusion: IC 持平, RankIC 持平, Top20 持平 (+0.00 bps).
+- arm: transformer-base-common
+  experiment: exp_186
+  group: 分钟过滤与市场 Context
+  change: 基线. 通用训练池和通用 Context.
+  baseline: exp_186 / 同键通用池
+  ic: 0.07059408543485392
+  rank_ic: 0.03582781743245619
+  top20: 19.966218949905972
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 基线. 通用训练池和通用 Context.
+  sample: 205 日, 同键 163,691,437 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.07059, Test RankIC 0.03583, Top20 19.97 bps.'
+  conclusion: IC 持平, RankIC 持平, Top20 持平 (+0.00 bps).
+- arm: transformer-limit2-common
+  experiment: exp_187
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用通用池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.07997249496643775
+  rank_ic: 0.045207223939527606
+  top20: 21.208967556180927
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用通用池.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06690, Test RankIC 0.03481, Top20 18.85 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+2.36 bps).
+  highlight: gain
+  note: 临板过滤提升 Top20
+- arm: gru-limit2-common
+  experiment: exp_188
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用通用池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.0833214906745089
+  rank_ic: 0.04473047727469963
+  top20: 22.51210933790004
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用通用池.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08439, Test RankIC 0.04785, Top20 22.77 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.26 bps).
+- arm: gru-limit2-filtered
+  experiment: exp_189
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用同一过滤池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.0829068485832199
+  rank_ic: 0.044097868036161156
+  top20: 22.623344885955614
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08439, Test RankIC 0.04785, Top20 22.77 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.15 bps).
+- arm: transformer-limit2-filtered
+  experiment: exp_190
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用同一过滤池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.07857951650036657
+  rank_ic: 0.04268245236653979
+  top20: 21.474360297921677
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除距涨跌停不足 2% 的端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 160,584,952 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06690, Test RankIC 0.03481, Top20 18.85 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+2.62 bps).
+  highlight: gain
+  note: 过滤后 Context 仍提升 Top20
+- arm: gru-zero3-common
+  experiment: exp_191
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用通用池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.08429496703313105
+  rank_ic: 0.045970509845536765
+  top20: 22.62152402867396
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用通用池.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08641, Test RankIC 0.04800, Top20 23.37 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.75 bps).
+- arm: gru-zero3-filtered
+  experiment: exp_192
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用同一过滤池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.0863682753612802
+  rank_ic: 0.04647357247643381
+  top20: 23.04575853101167
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08641, Test RankIC 0.04800, Top20 23.37 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-0.32 bps).
+- arm: transformer-zero3-common
+  experiment: exp_193
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用通用池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.07079247854776104
+  rank_ic: 0.039736301433425665
+  top20: 19.4325283873253
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用通用池.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06967, Test RankIC 0.03505, Top20 19.79 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 下降 (-0.36 bps).
+- arm: transformer-zero3-filtered
+  experiment: exp_194
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用同一过滤池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.08144369495236381
+  rank_ic: 0.04530506924753324
+  top20: 21.992729894421082
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除连续至少 3 分钟零成交端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 162,988,938 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06967, Test RankIC 0.03505, Top20 19.79 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 上升 (+2.20 bps).
+- arm: gru-zero20-common
+  experiment: exp_195
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用通用池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.08474955037984713
+  rank_ic: 0.044903460806160096
+  top20: 22.50992314811941
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用通用池.
+  sample: 205 日, 同键 160,519,810 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08453, Test RankIC 0.04622, Top20 22.68 bps.'
+  conclusion: IC 上升, RankIC 下降, Top20 下降 (-0.17 bps).
+- arm: gru-zero20-filtered
+  experiment: exp_196
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用同一过滤池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.07923534605065886
+  rank_ic: 0.03967306208078084
+  top20: 21.22521046086313
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 160,519,810 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08453, Test RankIC 0.04622, Top20 22.68 bps.'
+  conclusion: IC 下降, RankIC 下降, Top20 下降 (-1.45 bps).
+- arm: transformer-zero20-common
+  experiment: exp_197
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用通用池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.06860649783293518
+  rank_ic: 0.03765750373473179
+  top20: 18.996592720434695
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用通用池.
+  sample: 205 日, 同键 160,519,810 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06785, Test RankIC 0.03332, Top20 19.16 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 下降 (-0.16 bps).
+- arm: transformer-zero20-filtered
+  experiment: exp_198
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用同一过滤池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.07156433670009164
+  rank_ic: 0.05144558193912408
+  top20: 17.289942803428733
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除过去 60 分钟至少 20 分钟零成交端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 160,519,810 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 35,115.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06785, Test RankIC 0.03332, Top20 19.16 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 下降 (-1.87 bps).
+  highlight: loss
+  note: RankIC 上升, Top20 下降
+- arm: gru-amount1-common
+  experiment: exp_199
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用通用池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.08538660866112105
+  rank_ic: 0.04506075373950499
+  top20: 22.671829625297054
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用通用池.
+  sample: 205 日, 同键 158,212,783 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08521, Test RankIC 0.04624, Top20 22.92 bps.'
+  conclusion: IC 上升, RankIC 下降, Top20 下降 (-0.25 bps).
+- arm: gru-amount1-filtered
+  experiment: exp_200
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用同一过滤池.
+  baseline: exp_185 / 同键通用池
+  ic: 0.08575544864531494
+  rank_ic: 0.04534083075112258
+  top20: 22.539164592982452
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 158,212,783 个有效标签.
+  training: seed 7, 1 epoch, LR 0.001, weight decay 0.01, fp16. 选中 step 105,343.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - relu-head-768
+  comparison: '配对基线: Test IC 0.08521, Test RankIC 0.04624, Top20 22.92 bps.'
+  conclusion: IC 上升, RankIC 下降, Top20 下降 (-0.38 bps).
+- arm: transformer-amount1-common
+  experiment: exp_201
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用通用池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.0704003533406137
+  rank_ic: 0.03831424521119074
+  top20: 18.93600031458197
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用通用池.
+  sample: 205 日, 同键 158,212,783 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 58,524.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06859, Test RankIC 0.03333, Top20 19.38 bps.'
+  conclusion: IC 上升, RankIC 上升, Top20 下降 (-0.44 bps).
+- arm: transformer-amount1-filtered
+  experiment: exp_202
+  group: 分钟过滤与市场 Context
+  change: 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用同一过滤池.
+  baseline: exp_186 / 同键通用池
+  ic: 0.0618011088026313
+  rank_ic: 0.036031269533080376
+  top20: 17.301341631440973
+  inputs: 分钟特征使用训练期统计量标准化. 历史窗口 60 分钟, 41 列. 数据输入. 排除当分钟成交额最低 1% 的端点, Context 使用同一过滤池.
+  sample: 205 日, 同键 158,212,783 个有效标签.
+  training: seed 7, 1 epoch, LR 0.0003, weight decay 0.01, fp16. 选中 step 46,819.
+  architecture:
+  - market-minutes
+  - market-context
+  - relu-head-576
+  comparison: '配对基线: Test IC 0.06859, Test RankIC 0.03333, Top20 19.38 bps.'
+  conclusion: IC 下降, RankIC 上升, Top20 下降 (-2.08 bps).

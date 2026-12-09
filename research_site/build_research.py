@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+import yaml
 from jinja2 import Environment
 from markupsafe import Markup
 
@@ -294,22 +295,35 @@ def render_research_pages(
         project.id: (experiments_by_project[project.id][0] if experiments_by_project[project.id] else None)
         for project in catalog.projects
     }
-    # Read the approved summary from the same immutable bundle as its full report.
+    # Pair the immutable report with its ordered homepage experiment details.
+    details_root = content_root / "home-details"
+    architectures = {}
     results = []
     for report_id in catalog.home_result_ids:
         if (content_root / "home-hidden" / report_id).is_file():
             continue
         report = catalog.report_by_id[report_id]
         source = load_report_source(content_root / report.content_file)
-        excerpt = render_report_source(source, summary_only=True, summary_image=report.hero_image)
-        results.append((report, Markup(excerpt.body_html)))
+        detail_path = details_root / f"{report_id}.yaml"
+        details = yaml.safe_load(detail_path.read_text()) if detail_path.is_file() else None
+        groups = {}
+        if details:
+            # Preserve publication order and share layer definitions across equivalent models.
+            if not architectures:
+                architectures = yaml.safe_load((details_root / "architectures.yaml").read_text())
+            for row in details["rows"]:
+                groups.setdefault(row["group"], []).append(row)
+        excerpt = render_report_source(
+            source, summary_only=True, summary_image=report.hero_image, figure_only=details is not None,
+        )
+        results.append((report, Markup(excerpt.body_html), details, groups))
     index = environment.get_template("index.html").render(
         **common,
         active_project=None,
         active_report=None,
         research_projects=catalog.research_projects,
         infrastructure_projects=catalog.infrastructure_projects,
-        results=results,
+        results=results, architectures=architectures,
         latest_project_reports=latest_project_reports,
         reports_by_project=reports_by_project,
         experiments_by_project=experiments_by_project,
