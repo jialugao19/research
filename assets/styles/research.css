@@ -71,3 +71,6 @@
 .latest-result .table-scroll:first-of-type table { width: 100%; min-width: 0; table-layout: fixed; }
 .latest-result .table-scroll:first-of-type :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
 .latest-result .table-scroll:first-of-type :is(th, td):first-child { width: 7.5em; }
+
+.latest-result .report-figure { max-width: 48rem; margin: 1rem 0; }
+.latest-result .report-figure img { max-width: 100%; height: auto; }

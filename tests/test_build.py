@@ -285,6 +285,9 @@ def test_homepage_shows_latest_report_once_per_project(root_build) -> None:
     for rid in catalog.home_result_ids:
         hidden = (SITE_ROOT / "content/home-hidden" / rid).is_file()
         assert (f'data-report="{rid}"' in index) == (not hidden)
+        if not hidden and catalog.report_by_id[rid].hero_image:
+            card = BeautifulSoup(index, "html.parser").select_one(f'article[data-report="{rid}"]')
+            assert card.select_one(".report-figure img")["src"].startswith("data:image/")
         assert (output / catalog.report_by_id[rid].route / "index.html").is_file()
     assert "Rejected ideas" in index
     assert "Attention representation" in index

@@ -434,6 +434,7 @@ reports:
     match_evidence: ashare-gru-10min-1min/reports/r008-r010-oos-2025/report.html
 
   - id: r008-minute-filters-comparison
+    hero_image: images/monthly-ic.png
     project: prediction-nn-1min
     stage: prediction-evaluation
     format: markdown
@@ -442,6 +443,7 @@ reports:
     match_method: path-evidence
     match_evidence: experiment-archive/ashare-gru-10min-1min/r008-minute-filters-context/README.md
   - id: r009-filtered-transformers-comparison
+    hero_image: images/monthly-ic.png
     project: prediction-nn-1min
     stage: prediction-evaluation
     format: markdown
@@ -450,6 +452,7 @@ reports:
     match_method: path-evidence
     match_evidence: experiment-archive/ashare-gru-10min-1min/r009-filtered-transformers/README.md
   - id: r010-dual-frequency-comparison
+    hero_image: images/monthly-ic.png
     project: prediction-nn-1min
     stage: prediction-evaluation
     format: markdown

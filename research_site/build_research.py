@@ -301,7 +301,7 @@ def render_research_pages(
             continue
         report = catalog.report_by_id[report_id]
         source = load_report_source(content_root / report.content_file)
-        excerpt = render_report_source(source, summary_only=True)
+        excerpt = render_report_source(source, summary_only=True, summary_image=report.hero_image)
         results.append((report, Markup(excerpt.body_html)))
     index = environment.get_template("index.html").render(
         **common,
