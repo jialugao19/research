@@ -546,7 +546,7 @@ def test_catalog_json_keeps_internal_presentation_fields_private(root_build) -> 
     assert '"research_taxonomy"' in payload
     assert '"subproject"' not in payload
     assert '"tracks"' not in payload
-    assert payload.count('"is_current": true') == 31
+    assert payload.count('"is_current": true') == 32
 
 
 def test_atomic_build_preserves_previous_output_when_validation_fails(tmp_path: Path) -> None:
@@ -630,18 +630,24 @@ def test_home_tables_cover_the_archived_experiments(root_build) -> None:
     # Check the series tables and the exceptional paired universe.
     _, output = root_build
     soup = BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
-    sizes = {"r008": 18, "r009": 6, "r010": 10, "r011": 30}
+    sizes = {
+        "r008-minute-filters-comparison": 18,
+        "r009-filtered-transformers-comparison": 6,
+        "r010-dual-frequency-comparison": 10,
+        "r011-input-model-ablation": 30,
+        "r011-wave4-history-fusion-loss": 10,
+    }
     for card in soup.select(".latest-result"):
-        series = card["data-report"][:4]
+        report_id = card["data-report"]
         assert len(card.select("table")) == 1
-        assert len(card.select(".experiment-result")) == sizes[series]
+        assert len(card.select(".experiment-result")) == sizes[report_id]
         assert [h.get_text(strip=True) for h in card.select("thead th")][-3:] == [
             "Test IC", "Test RankIC", "Top20 (bps)",
         ]
         for toggle in card.select(".experiment-toggle"):
             detail = card.find(id=toggle["aria-controls"])
             assert detail.has_attr("hidden") and detail.select(".model-flow li")
-        if series == "r011":
+        if report_id == "r011-input-model-ablation":
             assert [g.get_text(strip=True)[:2] for g in card.select(".result-group")] == ["第一", "第二", "第三"]
             subset = card.select_one(".result-subset")
             assert "107,933,131" in subset.get_text()

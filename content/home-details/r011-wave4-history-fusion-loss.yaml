@@ -1,0 +1,197 @@
+dataset: 2021-2023 年训练, 2024 年 1-2 月 Validation. Test 为 2024-03-01 至 2024-12-31, 共 204 个交易日. 标签是 t+1 到 t+11 分钟收盘价的对数收益.
+rows:
+- group: 历史长度
+  arm: sec180-g5
+  experiment: exp_315
+  change: 秒频历史从 300 秒缩至 180 秒, 保持 5 秒粒度, 共 36 步.
+  baseline: exp_298/sec300-g5
+  ic: 0.0983840112938763
+  rank_ic: 0.0630871402061802
+  top20: 25.71205435157466
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 36 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-36-gru-w4
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00001, RankIC +0.00032, Top20 -0.32 bps.
+- group: 历史长度
+  arm: sec600-g5
+  experiment: exp_311
+  change: 秒频历史从 300 秒延至 600 秒, 保持 5 秒粒度, 共 120 步.
+  baseline: exp_298/sec300-g5
+  ic: 0.1008971283954642
+  rank_ic: 0.0652399073579016
+  top20: 26.56856681436463
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 120 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-120-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00253, RankIC +0.00248, Top20 +0.53 bps.
+- group: 历史长度
+  arm: sec600-g10
+  experiment: exp_312
+  change: 秒频历史从 300 秒延至 600 秒, 保持 10 秒粒度, 共 60 步.
+  baseline: exp_299/sec300-g10
+  ic: 0.0998406649289947
+  rank_ic: 0.0645944074294186
+  top20: 26.16577132434909
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09694, RankIC 0.06207, Top20 25.48 bps.
+  conclusion: 相对配对基线, IC +0.00290, RankIC +0.00253, Top20 +0.69 bps.
+- group: 较早 180 秒的通道
+  arm: older-book
+  experiment: exp_302
+  change: 前 36 步仅保留盘口 7 列. 最近 24 步仍用完整 10 列.
+  baseline: exp_298/sec300-g5
+  ic: 0.0984900868999407
+  rank_ic: 0.0628154547037264
+  top20: 25.735140800160018
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - older-book-w4
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00012, RankIC +0.00005, Top20 -0.30 bps.
+- group: 较早 180 秒的通道
+  arm: older-price-trades
+  experiment: exp_303
+  change: 前 36 步仅保留中间价收益、成交额和成交量失衡. 最近 24 步仍用完整 10 列.
+  baseline: exp_298/sec300-g5
+  ic: 0.0954130597088831
+  rank_ic: 0.0615715423667791
+  top20: 24.92687418633656
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - older-price-trades-w4
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC -0.00296, RankIC -0.00119, Top20 -1.11 bps.
+- group: 双频融合
+  arm: minute-gate
+  experiment: exp_304
+  change: 用分钟表示生成每只股票的标量门, 同时缩放原始秒频表示及其截面 z-score.
+  baseline: exp_298/sec300-g5
+  ic: 0.100209230716394
+  rank_ic: 0.0636132511216808
+  top20: 26.407342726621074
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - minute-gate-w4
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00184, RankIC +0.00085, Top20 +0.37 bps.
+- group: 双频融合
+  arm: additive-head
+  experiment: exp_305
+  change: 两条分支共用原预测头, 以 h(m,0) + h(0,s) − h(0,0) 合成预测, 去除跨分支交互.
+  baseline: exp_298/sec300-g5
+  ic: 0.087704114741613
+  rank_ic: 0.0529359700892467
+  top20: 23.888265279011037
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - additive-w4
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC -0.01067, RankIC -0.00983, Top20 -2.15 bps.
+  highlight: loss
+  note: 去除联合评分交互后三项均下降
+- group: 训练目标
+  arm: loss-huber
+  experiment: exp_306
+  change: 在标准化标签上使用 Huber 损失, 阈值 δ = 1.
+  baseline: exp_298/sec300-g5
+  ic: 0.0997210001363025
+  rank_ic: 0.0932024063432566
+  top20: 23.336311665598387
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00135, RankIC +0.03044, Top20 -2.70 bps.
+  highlight: loss
+  note: RankIC 上升, Top20 下降
+- group: 训练目标
+  arm: loss-ic
+  experiment: exp_307
+  change: MSE 加 0.1 × (1 − 同分钟 Pearson IC), 仅用有效标签, 标签不足两只或为常数时使用 MSE.
+  baseline: exp_298/sec300-g5
+  ic: 0.1036385852875851
+  rank_ic: 0.06676160156461
+  top20: 27.337488139158943
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00527, RankIC +0.00400, Top20 +1.30 bps.
+  highlight: gain
+  note: IC、RankIC、Top20 均提高
+- group: 训练目标
+  arm: loss-pairwise
+  experiment: exp_308
+  change: MSE 加 0.1 × 成对 logistic 损失. 每步按 seed 7 + step 置乱有效股票并循环配对, 忽略标签相等的配对.
+  baseline: exp_298/sec300-g5
+  ic: 0.1010477062525187
+  rank_ic: 0.0659568172469009
+  top20: 26.37488849696508
+  inputs: 分钟 41 列使用训练期 pooled 标准化. 秒频按交易时钟聚合, 使用对应粒度的训练期均值与标准差, 缺失标准化值填 0. 秒频输入 60 步 × 10 列.
+  sample: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+  training: 2 层分钟 GRU 与 1 层秒频 GRU. seed 7, 单 epoch, FP16, AdamW, 学习率 0.001, weight decay 0.01. Validation 选中第 105,343 步.
+  architecture:
+  - gru-60-41
+  - peer-1-0
+  - seconds-60-gru
+  - fuse-896-1-0
+  - relu-head-896
+  comparison: 基线 IC 0.09837, RankIC 0.06276, Top20 26.03 bps.
+  conclusion: 相对配对基线, IC +0.00268, RankIC +0.00319, Top20 +0.34 bps.
