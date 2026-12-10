@@ -216,3 +216,23 @@ fusion-gru:
 - 第一路 · exp_253 双频 GRU
 fusion-feature:
 - 第二路 · exp_250 双频 iTransformer
+seconds-36-gru-w4:
+- 并行秒频输入 [N,36,10], 每步 5 秒
+- GRU 10 → 64, 末步 [N,64]
+older-book-w4:
+- 秒频输入 [N,60,10]
+- 前 36 步保留 7 个盘口通道, 后 24 步保留全部 10 列
+- GRU 10 → 64, 末步 [N,64]
+older-price-trades-w4:
+- 秒频输入 [N,60,10]
+- 前 36 步保留 1 个价格和 2 个成交通道, 后 24 步保留全部 10 列
+- GRU 10 → 64, 末步 [N,64]
+minute-gate-w4:
+- m [N,768] → Linear → 2 × sigmoid → g [N,1]
+- s = 原始秒频表示 ∥ 同分钟截面 z [N,128]
+- m ∥ (g × s) → [N,896], 门初值为 1
+additive-w4:
+- m [N,768] ∥ s [N,128], s 含原始秒频表示与截面 z
+- 共享 h 对 [m,0]、[0,s] 和 [0,0] 分别评分
+- h 的两层 Linear → LayerNorm → ReLU, 896 → 512 → 512, 再 Linear → 1
+- h(m,0) + h(0,s) − h(0,0) → [N,1]

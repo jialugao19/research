@@ -2137,3 +2137,22 @@ experiments:
     - r011-input-model-ablation
     evidence_ref: experiment-archive/ashare-gru-10min-1min/r011-wave3/README.md
     featured: false
+  - id: r011-wave4-history-fusion-loss
+    project: prediction-nn-1min
+    title: R011 第四批 · 秒频历史、双频融合与训练目标
+    experiment_type: evaluation
+    model: 双频 GRU
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-10'
+    method: 10 个变体、16 项共同样本比较. 日均 IC、RankIC 与每分钟 Top20.
+    dataset: 每项比较均覆盖 167,679,735 个共同股票分钟, 其中 159,792,040 个有标签.
+    decision_state: observe
+    objective: 分离秒频历史、通道、融合及损失的影响.
+    summary: 在 2024-03-01 至 2024-12-31 的 204 个 Test 交易日中, MSE 加同分钟 IC 损失使 Top20 从 26.03 升至 27.34 bps, Test IC 从 0.09837 升至 0.10364. Huber 将 RankIC 提高至 0.09320, Top20 则降至 23.34 bps.
+    decision: 在其他时段复核排序和头部选股的取舍.
+    report_ids:
+    - r011-wave4-history-fusion-loss
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r011-wave4/README.md
+    featured: false
