@@ -236,3 +236,43 @@ additive-w4:
 - 共享 h 对 [m,0]、[0,s] 和 [0,0] 分别评分
 - h 的两层 Linear → LayerNorm → ReLU, 896 → 512 → 512, 再 Linear → 1
 - h(m,0) + h(0,s) − h(0,0) → [N,1]
+r012-film:
+- 分钟 [N,768] → Linear 256 → gain 与 shift 各 [N,128]
+- 原始秒频与截面 z 拼接 [N,128] → (1 + gain) × s + shift
+- 与分钟表示拼为 [N,896]
+r012-wide:
+- 秒频 [N,60,10] → GRU 10 → 128
+- 末态与全截面 z 各 [N,128] → [N,256]
+- 分钟 [N,768] ∥ 秒频 [N,256] → [N,1024]
+- Linear → LN → ReLU [N,512], 再重复一次
+- Linear 512 → 1
+r012-init:
+- 分钟末态 [N,384] → Linear → h₀ [1,N,64]
+- 秒频 [N,60,10] → 以 h₀ 初始化的 GRU 10 → 64
+- 末态 [N,64]
+r012-groups:
+- 分钟 reader [N,60,43] 拆出末步板块和行业 ID, 前 41 列进入 GRU
+r012-peer:
+- h ∥ 全市场 z ∥ 板块 z ∥ 行业 z → [N,1536]
+- 同组内 leave-one-out, 缺少分组 ID 的相应向量为零
+r012-grouphead:
+- 秒频末态与截面 z [N,128] ∥ 分钟 Context [N,1536] → [N,1664]
+- Linear → LN → ReLU [N,512], 再重复一次
+- Linear 512 → 1
+r012-minute48:
+- 分钟行情与盘口 [N,60,41+7]
+- 两层 GRU 48 → 384 → 384
+- 末步 [N,384]
+r012-mask:
+- 秒频 [N,120,10], 前 96 步仅保留 7 个盘口通道
+- GRU 10 → 64, 末态 [N,64]
+r012-grid:
+- 秒频 [N,96,10], 远 40 步 ∥ 中 32 步 ∥ 近 24 步按时间串接
+- 远、中段 7 列盘口, 近段全部 10 列
+- GRU 10 → 64, 末态 [N,64]
+r012-featurepeer:
+- 分钟编码 [N,192] ∥ leave-one-out z [N,192] → [N,384]
+r012-featurehead:
+- 秒频末态与截面 z [N,128] ∥ 分钟 [N,384] → [N,512]
+- LayerNorm → Linear 512 → GELU → Linear 512 → GELU
+- Linear 512 → 1

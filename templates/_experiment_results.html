@@ -1,5 +1,5 @@
 <p class="result-finding">{{ report.summary }}</p>
-<p class="result-measures">2024 原 Test · IC 和 RankIC 为日均值, Top20 为每分钟选出的 20 只股票的平均收益.</p>
+<p class="result-measures">{{ details.test_period|default("2024 原 Test") }} · IC 和 RankIC 为日均值, Top20 为每分钟选出的 20 只股票的平均收益.</p>
 <div class="result-matrix">
 <table>
   <thead><tr><th scope="col">实验 / 变体</th><th scope="col">相对基线的改动</th><th scope="col">配对基线</th><th scope="col">Test IC</th><th scope="col">Test RankIC</th><th scope="col">Top20 (bps)</th></tr></thead>

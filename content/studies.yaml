@@ -463,3 +463,16 @@ studies:
   conclusion: 在 2024-03-01 至 2024-12-31 的 204 个 Test 交易日中, MSE 加同分钟 IC 损失使 Top20 从 26.03 升至 27.34 bps, Test IC 从 0.09837 升至 0.10364. Huber 将 RankIC 提高至 0.09320, Top20 则降至 23.34 bps.
   caveats:
   - 单 seed, 单 epoch. Top20 为毛收益.
+- id: r012-dual-frequency-loss-context
+  project_ids:
+  - prediction-nn-1min
+  title: R012 双频模型 · 损失函数、盘口历史与分层 Context
+  question: 双频模型中, 哪些损失函数和盘口表示改善截面排序与头部选股?
+  taxonomy_path: prediction-evaluation/model-comparison
+  experiment_ids:
+  - r012-dual-frequency-loss-context
+  report_ids:
+  - r012-dual-frequency-loss-context
+  conclusion: 在 204 个 Test 交易日上, Huber(δ=1) 加 0.1 倍 IC 损失取得最高 IC 0.11452 和 RankIC 0.09315. MSE 加 1.0 倍 IC 损失取得最高 Top20 毛收益 28.99 bps, 比 sec300-g5 高 2.95 bps.
+  caveats:
+  - 单 seed. Top20 为十分钟毛收益.
