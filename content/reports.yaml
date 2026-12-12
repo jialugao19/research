@@ -1,6 +1,7 @@
 schema_version: 2
 featured_report: 0807-stock1s-fold0-full-evaluation
 home_results:
+  - r012-dual-frequency-loss-context
   - r011-wave4-history-fusion-loss
   - r011-input-model-ablation
   - r008-minute-filters-comparison
@@ -481,3 +482,12 @@ reports:
     bundle_sha256: 976a5f8751da5588cafa78deb9d77d5a7c0188b87e142023a92b8d488902ad30
     match_method: path-evidence
     match_evidence: experiment-archive/ashare-gru-10min-1min/r011-wave4/README.md
+  - id: r012-dual-frequency-loss-context
+    project: prediction-nn-1min
+    stage: prediction-evaluation
+    format: markdown
+    content_file: report-docs/prediction-nn-1min/r012-dual-frequency-loss-context/report.md
+    hero_image: images/paired-differences.png
+    bundle_sha256: e482f30eb6437fb7935482317daeec73219c870180c6a17b784a811ef9362118
+    match_method: path-evidence
+    match_evidence: experiment-archive/ashare-gru-10min-1min/r012/README.md

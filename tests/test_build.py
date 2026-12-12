@@ -546,7 +546,7 @@ def test_catalog_json_keeps_internal_presentation_fields_private(root_build) -> 
     assert '"research_taxonomy"' in payload
     assert '"subproject"' not in payload
     assert '"tracks"' not in payload
-    assert payload.count('"is_current": true') == 32
+    assert payload.count('"is_current": true') == 33
 
 
 def test_atomic_build_preserves_previous_output_when_validation_fails(tmp_path: Path) -> None:
@@ -636,6 +636,7 @@ def test_home_tables_cover_the_archived_experiments(root_build) -> None:
         "r010-dual-frequency-comparison": 10,
         "r011-input-model-ablation": 30,
         "r011-wave4-history-fusion-loss": 10,
+        "r012-dual-frequency-loss-context": 19,
     }
     for card in soup.select(".latest-result"):
         report_id = card["data-report"]

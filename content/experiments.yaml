@@ -2156,3 +2156,22 @@ experiments:
     - r011-wave4-history-fusion-loss
     evidence_ref: experiment-archive/ashare-gru-10min-1min/r011-wave4/README.md
     featured: false
+  - id: r012-dual-frequency-loss-context
+    project: prediction-nn-1min
+    title: R012 双频模型 · 损失函数、盘口历史与分层 Context
+    experiment_type: evaluation
+    model: 双频 GRU 与 iTransformer
+    taxonomy_path: prediction-evaluation/model-comparison
+    status: completed
+    maturity: signal-only
+    updated_at: '2026-12-12'
+    method: 19 个变体、33 项预设配对, 比较日均 Test IC、RankIC 与每分钟 Top20.
+    dataset: 每项对照均覆盖 204 个交易日、167,679,735 个共同股票分钟, 其中 159,792,040 个有有效标签.
+    decision_state: observe
+    objective: 比较损失、历史窗口、融合和架构迁移的增量.
+    summary: 在 204 个 Test 交易日上, Huber(δ=1) 加 0.1 倍 IC 损失取得最高 IC 0.11452 和 RankIC 0.09315. MSE 加 1.0 倍 IC 损失取得最高 Top20 毛收益 28.99 bps, 比 sec300-g5 高 2.95 bps.
+    decision: 分别记录排序相关与 Top20 的最佳损失配置.
+    report_ids:
+    - r012-dual-frequency-loss-context
+    evidence_ref: experiment-archive/ashare-gru-10min-1min/r012/README.md
+    featured: false
